@@ -16,8 +16,8 @@ android {
 		applicationId = "com.cersat.magicsmoke"
 		minSdk = 24
 		targetSdk = 35
-		versionCode = 8
-		versionName = "0.1.7"
+		versionCode = 9
+		versionName = "0.1.8"
 	}
 
 	// Постоянный ключ лежит в репо — подпись не меняется, обновления ставятся поверх

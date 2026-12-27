@@ -309,37 +309,45 @@ fun GameScreen(engine: Engine, activity: Activity, sound: Sound, onSave: () -> U
 			}
 
 			// Карман
-			Text(stringResource(R.string.pocket, engine.pocket.size, Rules.POCKET), color = Pal.Dim, fontSize = 12.sp)
-			Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-				for (i in 0 until Rules.POCKET) {
-					val p = engine.pocket.getOrNull(i)
-					val shape = RoundedCornerShape(8.dp)
-					val sel = i == selPocket && p != null
-					Box(
-						Modifier
-							.weight(1f)
-							.height(56.dp)
-							.clip(shape)
-							.background(Pal.Panel)
-							.border(if (sel) 2.dp else 1.dp, if (sel) Pal.Gold else Pal.Line, shape)
-							.clickable(enabled = p != null) {
-								if (selPocket == i) {
-									selPocket = -1
-								} else {
-									selPocket = i
-									selCard = -1
-									selPart = -1
+			Text(stringResource(R.string.pocket, engine.pocket.size, engine.pocketSize), color = Pal.Dim, fontSize = 12.sp)
+			// До четырёх мест — одним рядом, дальше рядами по четыре, как колода
+			val perRow = minOf(engine.pocketSize, 4)
+			for (from in 0 until engine.pocketSize step perRow) {
+				Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+					for (i in from until from + perRow) {
+						if (i >= engine.pocketSize) {
+							Spacer(Modifier.weight(1f))
+							continue
+						}
+						val p = engine.pocket.getOrNull(i)
+						val shape = RoundedCornerShape(8.dp)
+						val sel = i == selPocket && p != null
+						Box(
+							Modifier
+								.weight(1f)
+								.height(56.dp)
+								.clip(shape)
+								.background(Pal.Panel)
+								.border(if (sel) 2.dp else 1.dp, if (sel) Pal.Gold else Pal.Line, shape)
+								.clickable(enabled = p != null) {
+									if (selPocket == i) {
+										selPocket = -1
+									} else {
+										selPocket = i
+										selCard = -1
+										selPart = -1
+									}
+									cardRot = false
 								}
-								cardRot = false
-							}
-							.padding(4.dp)
-					) {
-						if (p != null) {
-							val pw = if (i == selPocket && cardRot && p.shape == Shape.S1x2) p.shape.h else p.shape.w
-							val ph = if (i == selPocket && cardRot && p.shape == Shape.S1x2) p.shape.w else p.shape.h
-							Canvas(Modifier.fillMaxSize()) {
-								val unit = minOf(size.width / pw, size.height / ph)
-								drawPart(p.kind, p.level, (size.width - unit * pw) / 2, (size.height - unit * ph) / 2, unit * pw, unit * ph)
+								.padding(4.dp)
+						) {
+							if (p != null) {
+								val pw = if (i == selPocket && cardRot && p.shape == Shape.S1x2) p.shape.h else p.shape.w
+								val ph = if (i == selPocket && cardRot && p.shape == Shape.S1x2) p.shape.w else p.shape.h
+								Canvas(Modifier.fillMaxSize()) {
+									val unit = minOf(size.width / pw, size.height / ph)
+									drawPart(p.kind, p.level, (size.width - unit * pw) / 2, (size.height - unit * ph) / 2, unit * pw, unit * ph)
+								}
 							}
 						}
 					}
@@ -490,16 +498,22 @@ fun GameScreen(engine: Engine, activity: Activity, sound: Sound, onSave: () -> U
 				}) { Text(stringResource(R.string.prestige_do)) }
 			},
 			dismissButton = {
-				TextButton(onClick = { showPrestige = false }) { Text(stringResource(R.string.cancel)) }
+				TextButton(onClick = { showPrestige = false }) { Text(stringResource(R.string.close)) }
 			},
 			title = { Text(stringResource(R.string.prestige)) },
 			text = {
-				Text(
+				PrestigeTree(
+					engine,
 					if (gain >= 1) stringResource(R.string.prestige_text, gain, gain * 10, engine.prestige * 10)
 					else stringResource(
 						R.string.prestige_locked, Fmt.int(Rules.PRESTIGE_NEED), Fmt.int(engine.runEarned), engine.prestige * 10
 					)
-				)
+				) {
+					if (engine.upgrade(it)) {
+						sound.merge()
+						save()
+					}
+				}
 			},
 			containerColor = Pal.Panel,
 			titleContentColor = Pal.Text,
@@ -595,12 +609,21 @@ fun GameScreen(engine: Engine, activity: Activity, sound: Sound, onSave: () -> U
 			confirmButton = { TextButton(onClick = { showSettings = false }) { Text(stringResource(R.string.ok)) } },
 			title = { Text(stringResource(R.string.settings)) },
 			text = {
-				Row(verticalAlignment = Alignment.CenterVertically) {
-					Text(stringResource(R.string.set_anim), color = Pal.Text, modifier = Modifier.weight(1f))
-					Switch(checked = engine.animations, onCheckedChange = {
-						engine.setAnimations(it)
-						save()
-					})
+				Column {
+					Row(verticalAlignment = Alignment.CenterVertically) {
+						Text(stringResource(R.string.set_anim), color = Pal.Text, modifier = Modifier.weight(1f))
+						Switch(checked = engine.animations, onCheckedChange = {
+							engine.setAnimations(it)
+							save()
+						})
+					}
+					Row(verticalAlignment = Alignment.CenterVertically) {
+						Text(stringResource(R.string.set_sound), color = Pal.Text, modifier = Modifier.weight(1f))
+						Switch(checked = engine.sound, onCheckedChange = {
+							engine.setSound(it)
+							save()
+						})
+					}
 				}
 			},
 			containerColor = Pal.Panel,

@@ -65,6 +65,8 @@ class Engine(private val rnd: Random = Random.Default) {
 		private set
 	var animations = true
 		private set
+	var sound = true
+		private set
 
 	val parts = mutableListOf<Part>()
 	val deck = mutableListOf<Card>()
@@ -76,6 +78,8 @@ class Engine(private val rnd: Random = Random.Default) {
 	val fx = mutableListOf<Fx>()
 	var onPayout: (() -> Unit)? = null
 
+	// Купленные ступени веток дерева, престиж их не сбрасывает
+	private val upgrades = IntArray(Upgrade.entries.size)
 	private var questDay = 0
 	private var bestStreak = 0.0
 	private var pending = 0.0
@@ -95,6 +99,34 @@ class Engine(private val rnd: Random = Random.Default) {
 		if (!on) fx.clear()
 		changed()
 	}
+
+	fun setSound(on: Boolean) {
+		sound = on
+		changed()
+	}
+
+	// ---------- Дерево престижа ----------
+
+	fun upgradeLevel(u: Upgrade): Int = upgrades[u.ordinal]
+
+	// Потраченные очки остаются в prestige и дальше дают бонус к доходу
+	fun freePoints(): Int = max(0, prestige - Upgrade.entries.sumOf { it.prices.take(upgradeLevel(it)).sum() })
+
+	fun canUpgrade(u: Upgrade): Boolean {
+		val price = u.prices.getOrNull(upgradeLevel(u)) ?: return false
+		return price <= freePoints()
+	}
+
+	fun upgrade(u: Upgrade): Boolean {
+		if (!canUpgrade(u)) return false
+		upgrades[u.ordinal]++
+		changed()
+		return true
+	}
+
+	val pocketSize: Int get() = Rules.POCKET + Rules.POCKET_UP * upgradeLevel(Upgrade.POCKET)
+
+	fun offlineMax(): Long = Rules.OFFLINE_MAX + Rules.OFFLINE_UP * upgradeLevel(Upgrade.OFFLINE)
 
 	// ---------- Расчёты ----------
 
@@ -238,7 +270,7 @@ class Engine(private val rnd: Random = Random.Default) {
 	fun resume(now: Long) {
 		val elapsed = if (lastWall > 0) (now - lastWall) / 1000 else 0L
 		if (elapsed >= Rules.OFFLINE_MIN) {
-			val t = min(elapsed, Rules.OFFLINE_MAX)
+			val t = min(elapsed, offlineMax())
 			val burnT = min(t, Rules.OFFLINE_BURN)
 			var earned = 0.0
 			var burned = 0
@@ -373,7 +405,7 @@ class Engine(private val rnd: Random = Random.Default) {
 	}
 
 	fun toPocket(id: Int): Boolean {
-		if (pocket.size >= Rules.POCKET) return false
+		if (pocket.size >= pocketSize) return false
 		val i = parts.indexOfFirst { it.id == id }
 		if (i < 0) return false
 		pocket += parts.removeAt(i)
@@ -523,8 +555,9 @@ class Engine(private val rnd: Random = Random.Default) {
 		deck[index] = randomCard(missing)
 	}
 
-	// Реролл колоды: 50 + 5 × число рероллов в этом забеге
-	fun rerollCost(): Double = Rules.REROLL_BASE + Rules.REROLL_STEP * rerolls
+	// Реролл колоды: 50 + 5 × число рероллов в этом забеге, минус скидка из дерева престижа
+	fun rerollCost(): Double =
+		floor((Rules.REROLL_BASE + Rules.REROLL_STEP * rerolls) * (1.0 - Rules.REROLL_UP * upgradeLevel(Upgrade.REROLL)) + 1e-9)
 
 	fun reroll(): Boolean {
 		val cost = rerollCost()
@@ -717,6 +750,10 @@ class Engine(private val rnd: Random = Random.Default) {
 		put("next", nextId)
 		put("wall", lastWall)
 		put("anim", animations)
+		put("sound", sound)
+		put("upgrades", JSONObject().apply {
+			for (u in Upgrade.entries) put(u.name, upgradeLevel(u))
+		})
 		put("questDay", questDay)
 		put("parts", JSONArray().apply {
 			for (p in parts) put(JSONObject().apply {
@@ -784,6 +821,9 @@ class Engine(private val rnd: Random = Random.Default) {
 		nextId = o.optInt("next", 1)
 		lastWall = o.optLong("wall", 0L)
 		animations = o.optBoolean("anim", true)
+		sound = o.optBoolean("sound", true)
+		val up = o.optJSONObject("upgrades")
+		for (u in Upgrade.entries) upgrades[u.ordinal] = (up?.optInt(u.name, 0) ?: 0).coerceIn(0, u.prices.size)
 		questDay = o.optInt("questDay", 0)
 		fun readParts(a: JSONArray?, into: MutableList<Part>) {
 			into.clear()

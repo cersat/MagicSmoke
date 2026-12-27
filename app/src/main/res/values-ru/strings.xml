@@ -29,13 +29,13 @@
 	<string name="offline_text">За %2$s ферма намайнила %1$s монет. Сгорело деталей: %3$d</string>
 	<string name="duration">%1$d ч %2$d мин</string>
 	<string name="ok">ОК</string>
-	<string name="cancel">Отмена</string>
+	<string name="close">Закрыть</string>
 	<string name="achievements">Достижения</string>
 	<string name="achievements_short">Награды %1$d/%2$d</string>
 	<string name="ach_unlocked">Достижение: %1$s</string>
 	<string name="prestige">Престиж</string>
 	<string name="prestige_do">Сбросить</string>
-	<string name="prestige_text">Монеты, плата и колода сбросятся. Получишь +%1$d престижа (+%2$d%% к доходу навсегда), а плата станет на один ряд больше. Сейчас бонус: +%3$d%%.</string>
+	<string name="prestige_text">Монеты, плата, карман и колода сбросятся. Получишь очков престижа: %1$d (+%2$d%% к доходу навсегда), а плата станет на один ряд больше. Дерево останется. Сейчас бонус: +%3$d%%, траты его не уменьшают.</string>
 	<string name="prestige_locked">Для престижа нужно заработать %1$s монет за этот забег. Заработано: %2$s. Сейчас бонус: +%3$d%%.</string>
 
 	<string name="ach_first_part">Первая пайка</string>
@@ -106,6 +106,7 @@
 	<string name="quest_claim">Забрать</string>
 	<string name="quests_reset">Новые задания каждый день в полночь</string>
 	<string name="set_anim">Анимации и мерцание светодиодов</string>
+	<string name="set_sound">Звук</string>
 	<string name="q_merge">Объединить детали %1$d раз</string>
 	<string name="q_buy">Купить %1$d деталей</string>
 	<string name="q_earn">Заработать %1$s монет</string>
@@ -158,4 +159,14 @@
 	<string name="to_pocket">В карман</string>
 	<string name="err_pocket_full">Карман полон</string>
 	<string name="need_plus">нужно +%1$s</string>
+	<string name="tree_points">Очки престижа: %1$d</string>
+	<string name="tree_hint">Тапни по открытой ступени, чтобы узнать, что она даёт</string>
+	<string name="tree_buy">Купить за %1$d</string>
+	<string name="tree_pocket">Карман</string>
+	<string name="tree_reroll">Реролл</string>
+	<string name="tree_offline">Офлайн</string>
+	<string name="tree_hours">+%1$d ч</string>
+	<string name="tree_pocket_d">Мест в кармане: %1$d → %2$d</string>
+	<string name="tree_reroll_d">Скидка на реролл: %1$d%% → %2$d%%</string>
+	<string name="tree_offline_d">Офлайн-доход: до %1$d ч → до %2$d ч</string>
 </resources>

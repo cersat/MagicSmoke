@@ -30,13 +30,13 @@
 	<string name="offline_text">In %2$s the farm mined %1$s coins. Parts burned: %3$d</string>
 	<string name="duration">%1$d h %2$d min</string>
 	<string name="ok">OK</string>
-	<string name="cancel">Cancel</string>
+	<string name="close">Close</string>
 	<string name="achievements">Achievements</string>
 	<string name="achievements_short">Awards %1$d/%2$d</string>
 	<string name="ach_unlocked">Achievement: %1$s</string>
 	<string name="prestige">Prestige</string>
 	<string name="prestige_do">Reset</string>
-	<string name="prestige_text">Coins, board and deck will be reset. You get +%1$d prestige (+%2$d%% income forever) and the board grows by one row. Current bonus: +%3$d%%.</string>
+	<string name="prestige_text">Coins, board, pocket and deck will be reset. You get prestige points: %1$d (+%2$d%% income forever) and the board grows by one row. The tree stays. Current bonus: +%3$d%%, spending points does not reduce it.</string>
 	<string name="prestige_locked">Prestige needs %1$s coins earned in this run. Earned: %2$s. Current bonus: +%3$d%%.</string>
 
 	<string name="ach_first_part">First solder</string>
@@ -107,6 +107,7 @@
 	<string name="quest_claim">Claim</string>
 	<string name="quests_reset">New quests every day at midnight</string>
 	<string name="set_anim">Animations and blinking LEDs</string>
+	<string name="set_sound">Sound</string>
 	<string name="q_merge">Merge parts %1$d times</string>
 	<string name="q_buy">Buy %1$d parts</string>
 	<string name="q_earn">Earn %1$s coins</string>
@@ -159,4 +160,14 @@
 	<string name="to_pocket">To pocket</string>
 	<string name="err_pocket_full">The pocket is full</string>
 	<string name="need_plus">need +%1$s</string>
+	<string name="tree_points">Prestige points: %1$d</string>
+	<string name="tree_hint">Tap an open step to see what it gives</string>
+	<string name="tree_buy">Buy for %1$d</string>
+	<string name="tree_pocket">Pocket</string>
+	<string name="tree_reroll">Reroll</string>
+	<string name="tree_offline">Offline</string>
+	<string name="tree_hours">+%1$d h</string>
+	<string name="tree_pocket_d">Pocket slots: %1$d → %2$d</string>
+	<string name="tree_reroll_d">Reroll discount: %1$d%% → %2$d%%</string>
+	<string name="tree_offline_d">Offline income: up to %1$d h → up to %2$d h</string>
 </resources>

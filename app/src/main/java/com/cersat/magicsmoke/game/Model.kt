@@ -52,6 +52,10 @@ object Rules {
 	const val PRESTIGE_BONUS = 0.10
 	const val REROLL_BASE = 50.0
 	const val REROLL_STEP = 5.0
+	// Прибавка за каждую ступень дерева престижа
+	const val POCKET_UP = 1
+	const val REROLL_UP = 0.15
+	const val OFFLINE_UP = 4L * 3600
 	const val QUESTS_PER_DAY = 3
 	const val BEST_HOLD = 60.0
 
@@ -86,6 +90,13 @@ data class Part(
 	// Вклад детали: мощность × размер в клетках
 	val output: Long get() = power * shape.cells
 	fun covers(cx: Int, cy: Int) = cx >= x && cx < x + w && cy >= y && cy < y + h
+}
+
+// Ветки дерева престижа: цены ступеней в очках престижа
+enum class Upgrade(vararg val prices: Int) {
+	POCKET(1, 10, 100, 1000, 10000),
+	REROLL(1, 10, 100, 1000, 10000),
+	OFFLINE(2, 20, 200, 2000)
 }
 
 enum class PlaceResult { OK, MERGED, NO_MONEY, BLOCKED }

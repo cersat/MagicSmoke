@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
 		engine = Save.load(this)
-		sound = Sound()
+		sound = Sound { engine.sound }
 		engine.onPayout = { sound.coin() }
 		Ads.init(this)
 		setContent {

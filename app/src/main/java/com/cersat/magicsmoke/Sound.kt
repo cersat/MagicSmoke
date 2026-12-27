@@ -9,7 +9,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 // Все звуки синтезируются кодом — никаких чужих файлов
-class Sound {
+class Sound(private val enabled: () -> Boolean) {
 	private val rate = 22050
 	private val tracks = mutableListOf<AudioTrack>()
 
@@ -58,7 +58,7 @@ class Sound {
 	}
 
 	private fun play(t: AudioTrack?) {
-		if (t == null) return
+		if (t == null || !enabled()) return
 		try {
 			t.stop()
 			t.reloadStaticData()
